@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101512">
+  <title>VELOX ASCII LAB — Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b100e;
+      --panel: #111a16;
+      --panel-2: #17221c;
+      --line: #27372e;
+      --text: #e8eee9;
+      --muted: #91a096;
+      --accent: #a7e3b7;
+      --accent-2: #5ebc86;
+      --danger: #e59c91;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: Inter, "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+      background: radial-gradient(ellipse at 20% 0%, #1b3024 0, transparent 34%), var(--bg);
+    }
+    button, input, textarea, select { font: inherit; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .mark {
+      width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #476653;
+      background: #16251c; color: var(--accent); border-radius: 12px; font: 700 16px var(--mono);
+      box-shadow: 0 0 28px #5ebc861c;
+    }
+    .eyebrow { color: var(--accent); font: 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 3px 0 0; font-size: 18px; letter-spacing: .02em; }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 12px var(--mono); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+    .workspace { display: grid; grid-template-columns: minmax(280px, 350px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+    .panel { background: linear-gradient(160deg, #142019, #101713 65%); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 18px 60px #0005; }
+    .panel-head { padding: 17px 19px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .panel-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .04em; }
+    .panel-head span { color: var(--muted); font: 10px var(--mono); }
+    .controls { padding: 18px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 5px; background: #0a100d; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 20px; }
+    .tab { padding: 10px 7px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .tab.active { background: #203329; color: var(--accent); box-shadow: inset 0 0 0 1px #3b5945; }
+    .field { margin: 0 0 17px; }
+    label, .label { display: block; color: #c9d6cd; font-size: 12px; margin-bottom: 8px; }
+    input[type="text"], textarea, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px;
+      background: #0b120e; color: var(--text); outline: none;
+    }
+    textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: #5c956e; box-shadow: 0 0 0 3px #5c956e22; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+    .range-line { display: flex; justify-content: space-between; color: var(--muted); font: 11px var(--mono); }
+    .check-line { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    input[type="checkbox"] { accent-color: var(--accent-2); }
+    .drop {
+      border: 1px dashed #486352; border-radius: 11px; padding: 20px 14px; text-align: center;
+      background: #0c1510; cursor: pointer; transition: .18s ease;
+    }
+    .drop.drag { background: #1a3022; border-color: var(--accent); }
+    .drop strong { display: block; font-size: 12px; margin-bottom: 5px; }
+    .drop small { color: var(--muted); font-size: 11px; }
+    .drop input { display: none; }
+    .file-name { display: block; margin-top: 9px; color: var(--accent); font: 10px var(--mono); overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 8px; margin-top: 18px; }
+    .btn {
+      border: 1px solid #476653; background: #1b3325; color: var(--accent); border-radius: 9px;
+      padding: 10px 14px; font-size: 12px; font-weight: 650; cursor: pointer; transition: .15s ease;
+    }
+    .btn:hover { background: #254631; transform: translateY(-1px); }
+    .btn:disabled { opacity: .45; cursor: wait; transform: none; }
+    .btn.secondary { background: #111a15; border-color: var(--line); color: #c0cec4; }
+    .btn.secondary:hover { background: #1b2920; }
+    .hint { color: var(--muted); font-size: 11px; line-height: 1.55; margin: 13px 0 0; }
+    .view { min-width: 0; display: flex; flex-direction: column; }
+    .view-body { padding: 15px; flex: 1; display: flex; min-height: 520px; }
+    .preview {
+      flex: 1; min-width: 0; min-height: 490px; max-height: calc(100vh - 190px);
+      overflow: auto; background: #070b09; border: 1px solid #1c2a21; border-radius: 11px;
+      padding: 20px; display: flex; align-items: center; justify-content: center;
+    }
+    pre {
+      margin: 0; color: #b9e8c4; font: 11px/1.08 var(--mono); white-space: pre;
+      tab-size: 4; text-shadow: 0 0 13px #88d8a322; min-width: min-content;
+    }
+    .placeholder { color: #627368; text-align: center; font: 12px/1.8 var(--mono); white-space: pre-line; }
+    .view-foot {
+      padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; color: var(--muted); font: 10px var(--mono);
+    }
+    .view-foot .right { display: flex; align-items: center; gap: 7px; }
+    .hidden { display: none !important; }
+    .error { color: var(--danger); font-size: 11px; line-height: 1.5; margin-top: 10px; min-height: 16px; }
+    .footer { color: #65746a; font: 10px var(--mono); text-align: center; padding: 18px 0 2px; letter-spacing: .05em; }
+    @media (max-width: 850px) {
+      .shell { padding: 14px; }
+      .workspace { grid-template-columns: 1fr; }
+      .view-body { min-height: 360px; }
+      .preview { min-height: 340px; max-height: 65vh; }
+      header { margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">VX</div>
+        <div><div class="eyebrow">Visual Computing / Terminal Art</div><h1>VELOX ASCII LAB</h1></div>
+      </div>
+      <div class="status"><span class="dot"></span><span id="connection">LOCAL PREVIEW ONLINE</span></div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-head"><h2>CONTROL DECK</h2><span>INPUT / CONFIG</span></div>
+        <div class="controls">
+          <div class="tabs" role="tablist" aria-label="ASCII tools">
+            <button class="tab active" data-tab="image" role="tab" aria-selected="true">Image</button>
+            <button class="tab" data-tab="banner" role="tab" aria-selected="false">Banner</button>
+            <button class="tab" data-tab="animation" role="tab" aria-selected="false">Animation</button>
+          </div>
+
+          <section id="imagePanel">
+            <div class="field">
+              <label for="imageFile">Source image</label>
+              <label class="drop" id="dropZone" for="imageFile">
+                <strong>Drop an image here or browse files</strong>
+                <small>PNG / JPG / WEBP · up to 9 MB</small>
+                <span class="file-name" id="fileName">No image selected</span>
+                <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+              </label>
+            </div>
+            <div class="field">
+              <label for="width">Output width</label>
+              <div class="range-line"><span>20 columns</span><strong id="widthValue">90 columns</strong><span>200 columns</span></div>
+              <input id="width" type="range" min="20" max="200" value="90">
+            </div>
+            <div class="field">
+              <label class="check-line"><input id="invert" type="checkbox"> Invert brightness mapping</label>
+            </div>
+            <button class="btn" id="convertImage">Convert image</button>
+            <p class="hint">The image is processed by the Python backend. Only the generated character output is returned to this page.</p>
+          </section>
+
+          <section id="bannerPanel" class="hidden">
+            <div class="field">
+              <label for="bannerText">Banner text</label>
+              <textarea id="bannerText" maxlength="300" placeholder="TYPE SOMETHING...">VELOX ASCII LAB</textarea>
+            </div>
+            <div class="field">
+              <label for="bannerFont">Figlet font</label>
+              <select id="bannerFont">
+                <option value="standard">Standard</option>
+                <option value="slant">Slant</option>
+                <option value="small">Small</option>
+                <option value="big">Big</option>
+                <option value="block">Block</option>
+                <option value="digital">Digital</option>
+              </select>
+            </div>
+            <button class="btn" id="generateBanner">Generate banner</button>
+            <p class="hint">Banner generation uses PyFiglet when installed, with a compact fallback if it is unavailable.</p>
+          </section>
+
+          <section id="animationPanel" class="hidden">
+            <div class="field">
+              <label for="fps">Playback speed</label>
+              <div class="range-line"><span>1 FPS</span><strong id="fpsValue">5 FPS</strong><span>15 FPS</span></div>
+              <input id="fps" type="range" min="1" max="15" value="5">
+            </div>
+            <div class="field">
+              <label class="check-line"><input id="loop" type="checkbox" checked> Loop animation</label>
+            </div>
+            <div class="actions">
+              <button class="btn" id="playAnimation">Play frames</button>
+              <button class="btn secondary" id="stopAnimation">Stop</button>
+            </div>
+            <p class="hint">Loads the sample .txt frames stored in <code>assets/frames</code>. Animation is rendered in this preview panel, not in the terminal.</p>
+          </section>
+          <div id="error" class="error" role="alert"></div>
+        </div>
+      </section>
+
+      <section class="panel view">
+        <div class="panel-head"><h2>OUTPUT VIEWPORT</h2><span id="outputType">WAITING FOR INPUT</span></div>
+        <div class="view-body">
+          <div class="preview" id="preview">
+            <div class="placeholder" id="placeholder">ASCII OUTPUT WILL APPEAR HERE
+
+Select a tool from the Control Deck
+and generate your first frame.</div>
+            <pre id="output" class="hidden"></pre>
+          </div>
+        </div>
+        <div class="view-foot">
+          <span id="dimensions">NO OUTPUT DATA</span>
+          <div class="right">
+            <button class="btn secondary" id="copyOutput" disabled>Copy</button>
+            <button class="btn secondary" id="saveOutput" disabled>Save .txt</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="footer">VELOX ASCII LAB · PYTHON ENGINE · BROWSER RENDERER</div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentArt = "";
+    let animationTimer = null;
+    let animationFrames = [];
+    let frameIndex = 0;
+
+    function setStatus(message) { $("connection").textContent = message; }
+    function setError(message = "") { $("error").textContent = message; }
+    function displayArt(art, type, details = "") {
+      currentArt = art || "";
+      $("placeholder").classList.toggle("hidden", Boolean(currentArt));
+      $("output").classList.toggle("hidden", !currentArt);
+      $("output").textContent = currentArt;
+      $("outputType").textContent = type;
+      $("dimensions").textContent = details || (currentArt ? currentArt.split("\n").length + " ROWS" : "NO OUTPUT DATA");
+      $("copyOutput").disabled = !currentArt;
+      $("saveOutput").disabled = !currentArt;
+    }
+    async function requestJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Request failed.");
+      return data;
+    }
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      if (busy) {
+        button.dataset.original = button.textContent;
+        button.textContent = label || "Processing...";
+      } else {
+        button.textContent = button.dataset.original || button.textContent;
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        stopAnimation();
+        document.querySelectorAll(".tab").forEach((tab) => {
+          const active = tab === button;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        ["image", "banner", "animation"].forEach((name) => {
+          $(name + "Panel").classList.toggle("hidden", name !== button.dataset.tab);
+        });
+        setError("");
+      });
+    });
+
+    $("width").addEventListener("input", () => $("widthValue").textContent = $("width").value + " columns");
+    $("fps").addEventListener("input", () => $("fpsValue").textContent = $("fps").value + " FPS");
+    $("imageFile").addEventListener("change", () => {
+      const file = $("imageFile").files[0];
+      $("fileName").textContent = file ? file.name : "No image selected";
+      setError("");
+    });
+
+    const dropZone = $("dropZone");
+    ["dragenter", "dragover"].forEach((eventName) => dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach((eventName) => dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("drag");
+    }));
+    dropZone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer.files[0];
+      if (file) {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        $("imageFile").files = transfer.files;
+        $("imageFile").dispatchEvent(new Event("change"));
+      }
+    });
+
+    $("convertImage").addEventListener("click", async () => {
+      const button = $("convertImage");
+      const file = $("imageFile").files[0];
+      setError("");
+      if (!file) { setError("Select an image file first."); return; }
+      if (!file.type.startsWith("image/")) { setError("The selected file is not an image."); return; }
+      if (file.size > 9 * 1024 * 1024) { setError("Image is too large. Maximum size is 9 MB."); return; }
+      setBusy(button, true, "Converting...");
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read image file."));
+          reader.readAsDataURL(file);
+        });
+        const result = await requestJson("/api/image", {
+          dataUrl, width: Number($("width").value), invert: $("invert").checked
+        });
+        displayArt(result.art, "IMAGE → ASCII",
+          result.source.width + " × " + result.source.height + " PX · " +
+          result.art.split("\n")[0].length + " COLUMNS · " + result.art.split("\n").length + " ROWS");
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    $("generateBanner").addEventListener("click", async () => {
+      const button = $("generateBanner");
+      setError("");
+      setBusy(button, true, "Generating...");
+      try {
+        const result = await requestJson("/api/banner", {
+          text: $("bannerText").value, font: $("bannerFont").value
+        });
+        displayArt(result.art, "TEXT → BANNER");
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setBusy(button, false);
+      }
+    });
+
+    function stopAnimation() {
+      if (animationTimer) clearInterval(animationTimer);
+      animationTimer = null;
+    }
+    function drawAnimationFrame() {
+      if (!animationFrames.length) return;
+      const frame = animationFrames[frameIndex];
+      displayArt(frame.art, "FRAME ANIMATION", frame.name + " · " + (frameIndex + 1) + " / " + animationFrames.length);
+      frameIndex += 1;
+      if (frameIndex >= animationFrames.length) {
+        if ($("loop").checked) frameIndex = 0;
+        else stopAnimation();
+      }
+    }
+    $("playAnimation").addEventListener("click", async () => {
+      setError("");
+      stopAnimation();
+      try {
+        if (!animationFrames.length) {
+          const response = await fetch("/api/frames");
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Could not load animation frames.");
+          animationFrames = data.frames || [];
+        }
+        if (!animationFrames.length) throw new Error("No animation frames found.");
+        frameIndex = 0;
+        drawAnimationFrame();
+        animationTimer = setInterval(drawAnimationFrame, 1000 / Number($("fps").value));
+      } catch (error) {
+        setError(error.message);
+      }
+    });
+    $("stopAnimation").addEventListener("click", stopAnimation);
+
+    $("copyOutput").addEventListener("click", async () => {
+      if (!currentArt) return;
+      try {
+        await navigator.clipboard.writeText(currentArt);
+        setStatus("COPIED TO CLIPBOARD");
+      } catch {
+        setError("Clipboard access is unavailable in this browser context.");
+      }
+    });
+    $("saveOutput").addEventListener("click", () => {
+      if (!currentArt) return;
+      const blob = new Blob([currentArt + "\n"], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "velox-ascii-output.txt";
+      anchor.click();
+      URL.revokeObjectURL(url);
+    });
+
+    fetch("/api/health").then((response) => {
+      if (!response.ok) throw new Error("Backend unavailable");
+      return response.json();
+    }).then(() => setStatus("PYTHON BACKEND CONNECTED"))
+      .catch(() => setStatus("BACKEND CONNECTION ERROR"));
+  </script>
+</body>
+</html>

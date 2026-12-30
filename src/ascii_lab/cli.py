@@ -7,9 +7,10 @@ from .banner import text_banner
 from .converter import image_to_ascii
 from .renderer import colorize_ascii
 from .video import play_video
+from .web_preview import run_preview
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="velox-ascii", description="Create ASCII art in your terminal.")
+    parser = argparse.ArgumentParser(prog="velox-ascii", description="Create ASCII art in your terminal or browser.")
     commands = parser.add_subparsers(dest="command")
     p = commands.add_parser("image", help="Convert an image to ASCII")
     p.add_argument("input")
@@ -31,6 +32,9 @@ def build_parser():
     p.add_argument("--fps", type=float, default=8)
     p.add_argument("--loop", action="store_true")
     p.add_argument("--color", action="store_true")
+    p = commands.add_parser("gui", help="Open the browser-based floating preview window")
+    p.add_argument("--host", default="0.0.0.0", help="Bind address (use 0.0.0.0 in Codespaces)")
+    p.add_argument("--port", type=int, default=8000, help="Browser preview port")
     return parser
 
 def save_or_print(art, output=None, color=False):
@@ -93,6 +97,8 @@ def main(argv=None):
             save_or_print(text_banner(" ".join(args.text), args.font), args.output)
         elif args.command == "animate":
             play_animation(args.frames_dir, args.fps, args.loop, args.color)
+        elif args.command == "gui":
+            run_preview(args.host, args.port)
         else:
             parser.print_help()
         return 0

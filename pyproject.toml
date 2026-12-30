@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "velox-ascii-lab"
-version = "0.1.0"
-description = "A Python toolkit for image, video, banner, and terminal ASCII art."
+version = "0.2.0"
+description = "A Python toolkit for image, video, banner, terminal, and browser-based ASCII art."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=10.0,<13"]
@@ -20,6 +20,9 @@ velox-ascii = "ascii_lab.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ascii_lab = ["web/*.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
