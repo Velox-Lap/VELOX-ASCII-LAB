@@ -118,7 +118,7 @@ VELOX-ASCII-LAB/
 
 ## Character mapping
 
-The default ramp is `" .:-=+*#%@“` ordered from dark to bright. Pixels are converted to grayscale (0–255), resized to the requested terminal width, then mapped to characters by luminance. The default character aspect correction is 0.5 to account for terminal characters being taller than they are wide.
+The default ramp is `" .:-=+*#%@"` ordered from dark to bright. Pixels are converted to grayscale (0–255), resized to the requested terminal width, then mapped to characters by luminance. The default character aspect correction is 0.5 to account for terminal characters being taller than they are wide.
 
 ## Notes
 
