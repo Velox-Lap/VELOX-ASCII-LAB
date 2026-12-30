@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "velox-ascii-lab"
+version = "0.1.0"
+description = "A Python toolkit for image, video, banner, and terminal ASCII art."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10.0,<13"]
+
+[project.optional-dependencies]
+video = ["opencv-python>=4.9"]
+banner = ["pyfiglet>=1.0.2"]
+all = ["opencv-python>=4.9", "pyfiglet>=1.0.2"]
+
+[project.scripts]
+velox-ascii = "ascii_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

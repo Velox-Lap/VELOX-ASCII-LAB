@@ -1,21 +1,20 @@
 # VELOX ASCII LAB
 
-A cross-platform Python toolkit for creating ASCII art from images, previewing video as ASCII frames, rendering text banners, and playing terminal animations.
+A cross-platform Python toolkit for turning images into ASCII art, previewing video as ASCII frames, generating text banners, and playing terminal animations.
 
 ## Features
 
-- **Image to ASCII** — convert PNG, JPG, WEBP, and other Pillow-supported images into terminal-friendly characters.
-- **Video to ASCII** — preview video as ASCII frames (optional OpenCV dependency).
-- **Text banners** — generate large text banners with an optional Figlet font backend.
-- **Frame animations** — play ordered `.txt` frames from a folder.
-- **Terminal rendering** — optional ANSI grayscale coloring and low-flicker frame updates.
-- **CLI and interactive menu** — use subcommands or start the guided menu.
+- **Image to ASCII:** PNG, JPG, WEBP, and other Pillow-supported formats.
+- **Video to ASCII:** real-time terminal preview through optional OpenCV support.
+- **Text banners:** large Figlet banners, with a built-in fallback.
+- **Frame animations:** play ordered `.txt` frames from a directory.
+- **Terminal renderer:** ANSI grayscale color and low-flicker frame updates.
+- **CLI and interactive menu:** choose command-line subcommands or run the guided menu.
 
 ## Requirements
 
-- Python 3.10+
-- A terminal using a monospace font
-- Windows Terminal, VS Code terminal, macOS Terminal, or a Linux terminal
+- Python 3.10 or newer.
+- A terminal with a monospace font (Windows Terminal, VS Code terminal, macOS Terminal, or Linux terminal).
 
 ## Installation
 
@@ -25,7 +24,7 @@ cd VELOX-ASCII-LAB
 python -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate the environment:
 
 **Windows PowerShell**
 ```powershell
@@ -37,14 +36,14 @@ Activate the virtual environment:
 source .venv/bin/activate
 ```
 
-Install the core dependencies:
+Install core dependencies and the package:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
 
-Optional features:
+Optional video and banner support:
 
 ```bash
 python -m pip install -e ".[video,banner]"
@@ -52,57 +51,57 @@ python -m pip install -e ".[video,banner]"
 
 ## Quick start
 
-Start the interactive menu:
+Open the interactive menu:
 
 ```bash
 python main.py
 ```
 
-Convert an image:
+Convert an image and save the result:
 
 ```bash
 python main.py image assets/images/input.jpg --width 80 --output output/image.txt
 ```
 
-Print an image directly in the terminal:
+Print an image in the terminal with ANSI grayscale:
 
 ```bash
 python main.py image assets/images/input.jpg --width 80 --color
 ```
 
-Convert a video into a real-time ASCII preview (requires the `video` extra):
+Preview a video (requires the `video` extra):
 
 ```bash
 python main.py video assets/videos/sample.mp4 --width 100 --fps 20
 ```
 
-Create a text banner:
+Generate a text banner:
 
 ```bash
 python main.py banner "VELOX ASCII LAB" --font standard --output output/banner.txt
 ```
 
-Play text frames:
+Play the sample text frames:
 
 ```bash
 python main.py animate assets/frames --fps 5 --loop
 ```
 
-Run tests:
+Run the tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Project layout
+## Project structure
 
 ```text
 VELOX-ASCII-LAB/
 ├── assets/
-│   ├── frames/          # Ordered .txt animation frames
-│   ├── images/          # Source images
-│   └── videos/          # Source videos
-├── output/              # Generated ASCII output
+│   ├── frames/              # Sample .txt animation frames
+│   ├── images/              # Place source images here
+│   └── videos/              # Place source videos here
+├── output/                  # Generated ASCII files
 ├── src/ascii_lab/
 │   ├── animation.py
 │   ├── banner.py
@@ -119,15 +118,15 @@ VELOX-ASCII-LAB/
 
 ## Character mapping
 
-The default character ramp is `" .:-=+*#%@“`, ordered from dark to bright. The converter uses grayscale luminance and compensates for the taller-than-wide shape of typical terminal characters.
+The default ramp is `" .:-=+*#%@“` ordered from dark to bright. Pixels are converted to grayscale (0–255), resized to the requested terminal width, then mapped to characters by luminance. The default character aspect correction is 0.5 to account for terminal characters being taller than they are wide.
 
 ## Notes
 
-- Start with a width of 60–100 columns and adjust to your terminal size.
+- Begin with a width of 60–100 columns, then adjust to your terminal.
 - Use a monospace font to preserve alignment.
-- OpenCV is optional and only needed for video preview.
-- ANSI colors work in modern terminals. If colors are unavailable, omit `--color`.
-- Generated files are written to `output/` when an output path is not specified.
+- OpenCV and PyFiglet are optional; the core image converter only needs Pillow.
+- Modern Windows, macOS, and Linux terminals support ANSI escape sequences.
+- Local source media is ignored by Git by default to avoid committing large or private files.
 
 ## License
 
