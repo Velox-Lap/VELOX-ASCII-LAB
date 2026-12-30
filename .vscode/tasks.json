@@ -17,6 +17,17 @@
       }
     },
     {
+      "label": "VELOX ASCII LAB: Browser Preview",
+      "type": "shell",
+      "command": "python main.py gui --host 0.0.0.0 --port 8000",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": false
+      }
+    },
+    {
       "label": "VELOX ASCII LAB: Sample Animation",
       "type": "shell",
       "command": "python main.py animate assets/frames --fps 5 --loop",
