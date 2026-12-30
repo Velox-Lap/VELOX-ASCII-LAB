@@ -2,6 +2,8 @@
 
 A cross-platform Python toolkit for turning images into ASCII art, previewing video as ASCII frames, generating text banners, and playing terminal animations.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Velox-Lap/VELOX-ASCII-LAB)
+
 ## Features
 
 - **Image to ASCII:** PNG, JPG, WEBP, and other Pillow-supported formats.
@@ -11,12 +13,38 @@ A cross-platform Python toolkit for turning images into ASCII art, previewing vi
 - **Terminal renderer:** ANSI grayscale color and low-flicker frame updates.
 - **CLI and interactive menu:** choose command-line subcommands or run the guided menu.
 
-## Requirements
+## Run directly on GitHub with Codespaces
+
+You can run the Python application in a browser-based development environment without installing Python on your computer.
+
+1. Open the repository and select **Code → Codespaces → Create codespace on main**, or use the **Open in GitHub Codespaces** badge above.
+2. Wait for the first environment setup to finish. The Dev Container automatically installs the project and its image, video, and banner dependencies.
+3. Open the integrated terminal and run:
+
+   ```bash
+   python main.py
+   ```
+
+4. Choose a feature from the menu. You can also run a specific command:
+
+   ```bash
+   python main.py banner "VELOX ASCII LAB"
+   python main.py animate assets/frames --fps 5 --loop
+   python -m unittest discover -s tests -v
+   ```
+
+The repository includes a Dev Container configuration and VS Code tasks/launch settings. In Codespaces, use **Terminal → Run Build Task** to start the interactive menu, or press **F5** to launch it in the integrated terminal.
+
+**Important:** GitHub's normal repository page displays source code; it does not execute an interactive Python terminal. Codespaces provides the terminal runtime. Video playback is rendered as terminal frames, not as a browser video player.
+
+## Run locally
+
+### Requirements
 
 - Python 3.10 or newer.
 - A terminal with a monospace font (Windows Terminal, VS Code terminal, macOS Terminal, or Linux terminal).
 
-## Installation
+### Installation
 
 ```bash
 git clone https://github.com/Velox-Lap/VELOX-ASCII-LAB.git
@@ -97,6 +125,8 @@ python -m unittest discover -s tests -v
 
 ```text
 VELOX-ASCII-LAB/
+├── .devcontainer/          # GitHub Codespaces environment
+├── .vscode/                # Run tasks and debugger configuration
 ├── assets/
 │   ├── frames/              # Sample .txt animation frames
 │   ├── images/              # Place source images here
