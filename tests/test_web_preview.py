@@ -40,6 +40,15 @@ class WebPreviewTests(unittest.TestCase):
             self.assertEqual(response.status, 200)
             self.assertIn(b"VELOX ASCII LAB", response.read())
 
+    def test_static_assets_are_served(self):
+        for route, content_type in (("/css/effects.css", "text/css"), ("/js/app.js", "text/javascript")):
+            with urlopen(self.base_url + route, timeout=5) as response:
+                self.assertTrue(response.headers["Content-Type"].startswith(content_type))
+
+    def test_paths_outside_the_allowlist_are_rejected(self):
+        with self.assertRaises(Exception):
+            urlopen(self.base_url + "/css/../../web_preview.py", timeout=5)
+
     def test_health_endpoint(self):
         with urlopen(self.base_url + "/api/health", timeout=5) as response:
             self.assertTrue(json.loads(response.read())["ok"])
@@ -52,7 +61,8 @@ class WebPreviewTests(unittest.TestCase):
 
     def test_banner_endpoint(self):
         result = self.post_json("/api/banner", {"text": "VELOX", "font": "standard"})
-        self.assertIn("VELOX", result["art"])
+        # PyFiglet draws the letters as art, so the literal word only appears in the fallback.
+        self.assertTrue(result["art"].strip())
 
     def test_image_endpoint(self):
         buffer = BytesIO()

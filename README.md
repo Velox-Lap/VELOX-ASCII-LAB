@@ -121,6 +121,9 @@ VELOX-ASCII-LAB/
 ├── output/                  # Generated ASCII files
 ├── src/ascii_lab/
 │   ├── web/                 # Browser interface
+│   │   ├── index.html
+│   │   ├── css/             # base, layout, controls, output, effects, responsive
+│   │   └── js/              # app.js, theme.js
 │   ├── web_preview.py       # Preview HTTP server and conversion API
 │   ├── animation.py
 │   ├── banner.py

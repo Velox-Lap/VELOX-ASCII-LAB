@@ -19,7 +19,17 @@ from .animation import load_frames
 from .banner import text_banner
 from .converter import grayscale_to_ascii
 
-WEB_FILE = Path(__file__).parent / "web" / "index.html"
+WEB_DIR = Path(__file__).parent / "web"
+WEB_FILE = WEB_DIR / "index.html"
+# Fixed allowlist: request paths are never joined onto the filesystem.
+STATIC_FILES = {
+    f"/{path.relative_to(WEB_DIR).as_posix()}": (path, content_type)
+    for folder, pattern, content_type in (
+        ("css", "*.css", "text/css; charset=utf-8"),
+        ("js", "*.js", "text/javascript; charset=utf-8"),
+    )
+    for path in (WEB_DIR / folder).glob(pattern)
+}
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRAME_DIR = PROJECT_ROOT / "assets" / "frames"
 MAX_BODY_BYTES = 12 * 1024 * 1024
@@ -74,6 +84,11 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 self._send(HTTPStatus.INTERNAL_SERVER_ERROR, b"Preview page is missing.", "text/plain; charset=utf-8")
                 return
             self._send(HTTPStatus.OK, page, "text/html; charset=utf-8")
+            return
+
+        if route in STATIC_FILES:
+            path, content_type = STATIC_FILES[route]
+            self._send(HTTPStatus.OK, path.read_bytes(), content_type)
             return
 
         if route == "/api/health":
